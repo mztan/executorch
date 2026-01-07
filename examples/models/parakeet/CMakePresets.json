@@ -6,7 +6,7 @@
             "hidden": true,
             "binaryDir": "${sourceDir}/../../../cmake-out/examples/models/parakeet",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_FIND_ROOT_PATH": "${sourceDir}/../../../cmake-out",
                 "CMAKE_PREFIX_PATH": "${sourceDir}/../../../cmake-out"
             }

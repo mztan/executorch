@@ -330,6 +330,19 @@ def lower_to_executorch(programs, metadata=None, backend="portable"):
             else:
                 partitioner[key] = [XnnpackPartitioner()]
 
+    elif backend == "metal":
+        from executorch.backends.apple.metal.metal_backend import MetalBackend
+        from executorch.backends.apple.metal.metal_partitioner import MetalPartitioner
+
+        print("\nLowering to ExecuTorch with Metal...")
+
+        for key in programs.keys():
+            if key == "preprocessor":
+                partitioner[key] = []
+            else:
+                compile_specs = [MetalBackend.generate_method_name_compile_spec(key)]
+                partitioner[key] = [MetalPartitioner(compile_specs)]
+
     elif backend in ("cuda", "cuda-windows"):
         from executorch.backends.cuda.cuda_backend import CudaBackend
         from executorch.backends.cuda.cuda_partitioner import CudaPartitioner
@@ -394,8 +407,15 @@ def main():
         "--backend",
         type=str,
         default="portable",
-        choices=["portable", "xnnpack", "cuda", "cuda-windows"],
+        choices=["portable", "xnnpack", "metal", "cuda", "cuda-windows"],
         help="Backend for acceleration (default: portable)",
+    )
+    parser.add_argument(
+        "--dtype",
+        type=str,
+        default="fp32",
+        choices=["fp32", "fp16", "bf16"],
+        help="Model dtype for Metal/CUDA backends (default: fp32)",
     )
     args = parser.parse_args()
 
